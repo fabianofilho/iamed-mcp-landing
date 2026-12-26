@@ -1,6 +1,6 @@
 ---
 import CodeBlock from "./CodeBlock.astro";
-import { CONNECTOR_URL, LOGIN_DESDE, PLANOS_URL } from "../consts";
+import { APP_URL, CONNECTOR_URL, CONTA_GRATIS_DESDE, LOGIN_DESDE } from "../consts";
 
 const claudeCode = `claude mcp add --transport http iamed ${CONNECTOR_URL}`;
 
@@ -11,11 +11,11 @@ const avisos = [
   },
   {
     titulo: "Sem garantia de disponibilidade",
-    texto: "Roda numa máquina pessoal exposta por um túnel (mcp.iamed.cc). Pode sair do ar, reiniciar ou mudar de endereço sem aviso. Se você depende dele, rode o seu.",
+    texto: "Roda num servidor da IA.med na AWS. Pode sair do ar, reiniciar ou mudar de endereço sem aviso. Se você depende dele, rode o seu.",
   },
   {
     titulo: "Pede login com a conta do IA.med",
-    texto: `Desde ${LOGIN_DESDE}, ao adicionar o conector o Claude abre a tela de entrada do IA.med. Ele atende quem tem plano Residente ou acima, ou trial ativo, pela mesma regra do app; sem plano, a resposta é 403 com o link dos planos. O servidor só lê o seu plano: não guarda a senha nem o token.`,
+    texto: `Desde ${LOGIN_DESDE}, ao adicionar o conector o Claude abre a tela de entrada do IA.med. Desde ${CONTA_GRATIS_DESDE} ele atende qualquer conta do IA.med, inclusive a gratuita; antes pedia plano Residente ou acima. O servidor só lê o seu plano: não guarda a senha nem o token.`,
   },
   {
     titulo: "Com limites",
@@ -68,8 +68,8 @@ MCP_LOGIN_RECURSO=https://mcp.exemplo.ts.net/iamed/mcp`;
         usar sem instalar nada. No Claude (web ou desktop): Configurações, Conectores,
         Adicionar conector personalizado, e colar a URL abaixo. Ao adicionar, o Claude
         abre o login do IA.med: o conector atende quem tem
-        <a href={PLANOS_URL} class="text-emerald hover:underline">plano Residente ou acima</a>,
-        ou trial ativo.
+        <a href={APP_URL} class="text-emerald hover:underline">conta do IA.med</a>,
+        inclusive a gratuita.
       </p>
       <div class="mt-4 flex flex-col gap-4">
         <CodeBlock code={CONNECTOR_URL} lang="text" caption="URL do conector" />
