@@ -1,0 +1,15 @@
+---
+// Mesmos traços dos ícones de iamed.cc/mcps.
+const tracos = {
+  ne: '<path d="M7 7h10v10M7 17 17 7"/>',
+  dir: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  baixo: '<path d="m6 9 6 6 6-6"/>',
+  plug: '<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+  cadeado: '<circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>',
+  term: '<path d="m4 17 6-6-6-6M12 19h8"/>',
+  copiar: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+};
+interface Props { nome: keyof typeof tracos; t?: number; class?: string }
+const { nome, t = 17, class: classe = "" } = Astro.props;
+---
+<svg class={`i ${classe}`} width={t} height={t} viewBox="0 0 24 24" aria-hidden="true" set:html={tracos[nome]} />

@@ -11,7 +11,8 @@ Página estática, sem backend e sem coleta de dados de visitante.
 ## Stack
 
 - [Astro](https://astro.build) (saída estática)
-- [Tailwind CSS](https://tailwindcss.com) via `@astrojs/tailwind`
+- CSS puro em `src/styles/global.css`, copiado do estilo de iamed.cc/mcps
+- `src/components/Pagina.astro` é a mesma peça em todas as landings da família; o conteúdo mora em `src/pages/index.astro`
 - Realce de código com Shiki (build-time, componente `Code` do Astro)
 - Sem framework de UI no cliente; JavaScript mínimo (apenas o botão de copiar código)
 
