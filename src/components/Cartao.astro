@@ -1,0 +1,39 @@
+---
+// O cartão de verdade (MCP Apps) com uma resposta gravada. Os arquivos moram no site
+// (iamed.cc/mcps/cartoes); aqui a página só faz o papel do Claude. No `astro dev` ele fica vazio.
+interface Props { nome: string; titulo: string; pergunta: string }
+const { nome, titulo, pergunta } = Astro.props;
+---
+<div class="vitrine" data-cartao={nome}>
+  <div class="vitrine-top"><span>{pergunta}</span><span class="gravado"></span></div>
+  <div style="height:14px"></div>
+  <iframe title={titulo} sandbox="allow-scripts"></iframe>
+  <div class="vitrine-pe"><span class="small-dot"></span> É o mesmo cartão que aparece na sua conversa do Claude.</div>
+</div>
+
+<script>
+  const caixa = document.querySelector<HTMLElement>("[data-cartao]")!;
+  const quadro = caixa.querySelector("iframe")!;
+  const nome = caixa.dataset.cartao!;
+  const exemplos = fetch("/mcps/cartoes/exemplos.json").then((r) => {
+    if (!r.ok) throw new Error(`exemplos.json: HTTP ${r.status}`);
+    return r.json();
+  });
+  exemplos.then((e) => { caixa.querySelector(".gravado")!.textContent = `Resposta gravada em ${e.gravado_em}`; });
+  const enviar = (m: object) => quadro.contentWindow!.postMessage({ jsonrpc: "2.0", ...m }, "*");
+  window.addEventListener("message", (ev) => {
+    const m = ev.data;
+    if (ev.source !== quadro.contentWindow || !m || m.jsonrpc !== "2.0") return;
+    if (m.method === "ui/initialize") {
+      enviar({ id: m.id, result: { protocolVersion: m.params.protocolVersion, hostInfo: { name: "iamed.cc", version: "1.0.0" }, hostCapabilities: { openLinks: {} }, hostContext: { theme: "dark" } } });
+    } else if (m.method === "ui/notifications/initialized") {
+      exemplos.then((e) => enviar({ method: "ui/notifications/tool-result", params: { content: [], structuredContent: e[nome] } }));
+    } else if (m.method === "ui/open-link") {
+      const url = m.params?.url;
+      if (typeof url === "string" && url.startsWith("https://")) window.open(url, "_blank", "noopener");
+      enviar({ id: m.id, result: {} });
+    }
+  });
+  // O endereço entra só aqui, com o ouvinte já de pé.
+  quadro.src = `/mcps/cartoes/${nome}.html`;
+</script>

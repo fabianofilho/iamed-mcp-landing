@@ -1,0 +1,35 @@
+---
+import Icone from "./Icone.astro";
+interface Props { texto: string; rotulo?: string }
+const { texto, rotulo = "Copiar link" } = Astro.props;
+---
+<div class="copy-box">
+  <code>{texto}</code>
+  <button type="button" class="copy-button" aria-label={`${rotulo}: ${texto}`}><Icone nome="copiar" t={15} /><span>{rotulo}</span></button>
+  <span class="sr-only" role="status"></span>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>(".copy-box")) {
+    const code = box.querySelector("code")!, btn = box.querySelector("button")!;
+    const rotulo = btn.querySelector("span")!, status = box.querySelector("[role=status]")!;
+    const original = rotulo.textContent!;
+    let timer: number;
+    const mostrar = (texto: string, aviso: string) => {
+      rotulo.textContent = texto;
+      status.textContent = aviso;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { rotulo.textContent = original; status.textContent = ""; }, 4000);
+    };
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent!);
+        mostrar("Copiado", "Copiado");
+      } catch {
+        // Sem permissão de cópia: seleciona o texto e avisa.
+        getSelection()!.selectAllChildren(code);
+        mostrar("Copie manualmente", "Copie manualmente. O texto foi selecionado.");
+      }
+    });
+  }
+</script>

@@ -8,7 +8,7 @@ interface Props {
 
 const { title, description } = Astro.props;
 
-// BASE_URL pode vir com ou sem barra final; normaliza pra "/mcps/iamed".
+// BASE_URL pode vir com ou sem barra final; normaliza pra "/mcps/<slug>".
 const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(`${base}/og-image.png`, Astro.site);
@@ -26,7 +26,11 @@ const favicon = `${base}/favicon.svg`;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={favicon} />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#07110b" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -43,7 +47,7 @@ const favicon = `${base}/favicon.svg`;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
   </head>
-  <body class="min-h-screen bg-ink font-sans text-neutral-200 antialiased">
+  <body>
     <slot />
   </body>
 </html>

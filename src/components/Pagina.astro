@@ -1,0 +1,126 @@
+---
+// Estrutura comum das páginas de cada MCP (IAM-63). A mesma peça vai copiada em cada landing;
+// o conteúdo mora no index.astro.
+import { Code } from "astro:components";
+import Layout from "../layouts/Layout.astro";
+import Icone from "./Icone.astro";
+import Copiar from "./Copiar.astro";
+import { FAMILY, SELF_SLUG } from "../consts";
+
+type Parte = { p: string } | { code: string; lang?: "bash" | "python" | "yaml" | "text" } | { copiar: string; rotulo?: string };
+interface Props {
+  title: string; description: string; nome: string; h1: string; resumo: string; apoio: string;
+  botao?: { texto: string; href: string }; github?: string;
+  perguntas: { titulo: string; itens: { titulo: string; texto: string; exemplo?: string }[] };
+  leitura: { titulo: string; itens: { t: string; d: string }[] };
+  conectar?: { conta: string; soEste?: { titulo: string; texto: string; url: string } };
+  faq: { p: string; r: string }[];
+  tecnico: { rotulo?: string; titulo: string; desc: string; blocos: { titulo: string; partes: Parte[] }[] };
+  rodape: string;
+}
+const { title, description, nome, h1, resumo, apoio, botao, github, perguntas, leitura, conectar, faq, tecnico, rodape } = Astro.props;
+
+// Conector único (conteúdo, CFM e Anvisa): é o que o botão abre no Claude.
+const UNICO_URL = "https://mcp.iamed.cc/iamed/mcp";
+const UNICO_NOME = "IA.med MCP";
+const abrir = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent(UNICO_NOME)}&connectorUrl=${encodeURIComponent(UNICO_URL)}`;
+const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
+const irmaos = FAMILY.filter((m) => m.slug !== SELF_SLUG);
+const principal = conectar ? { texto: "Conectar ao Claude", href: abrir } : botao!;
+const fora = principal.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {};
+---
+<Layout title={title} description={description}>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/"><img src="/logo.png" alt="" width="34" height="34" /><span>IA.med</span></a>
+      <nav aria-label="Navegação principal"><a href="#perguntar">O que faz</a>{conectar && <a href="#como-conectar">Como conectar</a>}<a href="#perguntas">Dúvidas</a><a href="#tecnico">{tecnico.rotulo ?? "Para programar"}</a></nav>
+      <a class="button primary header-cta" href={principal.href} {...fora}>{principal.texto} <Icone nome={fora.target ? "ne" : "dir"} t={16} /></a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <div class="container topo"><a class="voltar" href="/mcps"><Icone nome="dir" t={15} /> Todos os conectores</a></div>
+    <section class="hero container" aria-labelledby="titulo">
+      <div>
+        <div class="fonte"><span class="mcp-icon-frame"><img src={`${base}/icone.svg`} alt="" width="44" height="44" /></span><div class="eyebrow">{nome}</div></div>
+        <h1 id="titulo" set:html={h1} />
+        <p class="hero-description">{resumo}</p>
+        <div class="hero-actions"><a class="button primary" href={principal.href} {...fora}>{principal.texto} <Icone nome={fora.target ? "ne" : "dir"} /></a>{principal.href !== "#perguntar" && <a class="button secondary" href={conectar ? "#como-conectar" : "#perguntar"}>Ver como funciona <Icone nome="dir" /></a>}</div>
+        <p class="hero-support"><Icone nome={conectar ? "cadeado" : "term"} t={18} /><span set:html={apoio} /></p>
+      </div>
+      <slot name="exemplo" />
+    </section>
+
+    <section class="section container" id="perguntar">
+      <div class="section-heading"><div><div class="eyebrow">O que faz</div><h2 set:html={perguntas.titulo} /></div></div>
+      <ul class="cartoes">{perguntas.itens.map((q) => <li><h3>{q.titulo}</h3><p>{q.texto}</p>{q.exemplo && <p class="pergunta">{q.exemplo}</p>}</li>)}</ul>
+    </section>
+
+    <slot />
+
+    <section class="section leitura" id="leitura">
+      <div class="container">
+        <div class="section-heading"><div><div class="eyebrow">Como ler a resposta</div><h2 set:html={leitura.titulo} /></div></div>
+        <dl>{leitura.itens.map((l) => <div><dt>{l.t}</dt><dd>{l.d}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    {conectar && (
+      <section class="section container" id="como-conectar">
+        <div class="section-heading"><div><div class="eyebrow">Como conectar</div><h2>Do link à <em>primeira pergunta.</em></h2></div></div>
+        <ol class="steps">
+          <li><span class="step-number" aria-hidden="true">1</span><h3>Toque em <a class="passo-link" href={abrir} target="_blank" rel="noopener">Conectar ao Claude</a>. Ele abre com o {UNICO_NOME} preenchido: conteúdo, CFM e Anvisa no mesmo conector.</h3></li>
+          <li><span class="step-number" aria-hidden="true">2</span><h3>No Claude, confira, adicione e entre com a sua conta da IA.med. {conectar.conta}</h3></li>
+          <li><span class="step-number" aria-hidden="true">3</span><h3>Abra uma conversa nova e pergunte. A resposta vem com o cartão.</h3></li>
+        </ol>
+        <div class="tecnico">
+          <details class="code-details">
+            <summary><Icone nome="plug" t={18} /> O botão não abriu <Icone nome="baixo" class="chevron" /></summary>
+            <div class="code-details-body"><p>No Claude, abra Configurações, Conectores, e escolha adicionar conector personalizado. Cole o endereço abaixo. Em conta de equipe ou empresa, quem adiciona é o administrador.</p><Copiar texto={UNICO_URL} /></div>
+          </details>
+          {conectar.soEste && (
+            <details class="code-details" id="conector">
+              <summary><Icone nome="plug" t={18} /> {conectar.soEste.titulo} <Icone nome="baixo" class="chevron" /></summary>
+              <div class="code-details-body"><p>{conectar.soEste.texto}</p><Copiar texto={conectar.soEste.url} /></div>
+            </details>
+          )}
+        </div>
+      </section>
+    )}
+
+    <section class="section faq-section" id="perguntas">
+      <div class="container faq-layout">
+        <div><div class="eyebrow">Dúvidas</div><h2>Antes de <br /><em>{conectar ? "conectar." : "usar."}</em></h2></div>
+        <div class="faq-list">{faq.map((f) => <details><summary>{f.p}<span class="faq-plus" aria-hidden="true"></span></summary><p>{f.r}</p></details>)}</div>
+      </div>
+    </section>
+
+    <section class="section container" id="tecnico">
+      <div class="section-heading"><div><div class="eyebrow">{tecnico.rotulo ?? "Para quem programa"}</div><h2 set:html={tecnico.titulo} /><p class="section-description" set:html={tecnico.desc} /></div></div>
+      <div class="tecnico">
+        {tecnico.blocos.map((b) => (
+          <details class="code-details">
+            <summary><Icone nome="term" t={18} /> {b.titulo} <Icone nome="baixo" class="chevron" /></summary>
+            <div class="code-details-body">
+              {b.partes.map((x) => "p" in x ? <p set:html={x.p} /> : "copiar" in x ? <Copiar texto={x.copiar} rotulo={x.rotulo} /> : <div class="bloco"><Code code={x.code} lang={x.lang ?? "bash"} theme="github-dark" /></div>)}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="section container" id="outros">
+      <div class="section-heading"><div><div class="eyebrow">Da mesma família</div><h2>Outras <em>fontes.</em></h2></div></div>
+      <ul class="irmaos">{irmaos.map((m) => <li><a href={m.url.replace("https://iamed.cc", "")}>{m.nome}<span>{m.desc}</span></a></li>)}</ul>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <div class="footer-top">
+      <div class="footer-brand"><a class="brand" href="/"><img src="/logo.png" alt="" width="34" height="34" /><span>IA.med</span></a><span>Um projeto IA.med</span></div>
+      <div class="footer-links"><a href="/mcps">Todos os conectores</a>{github && <a href={github} target="_blank" rel="noopener">Código no GitHub <Icone nome="ne" t={14} /></a>}</div>
+    </div>
+    <p>{rodape}</p>
+  </footer>
+</Layout>
