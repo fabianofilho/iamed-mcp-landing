@@ -28,6 +28,10 @@ const { nome, titulo, pergunta } = Astro.props;
       enviar({ id: m.id, result: { protocolVersion: m.params.protocolVersion, hostInfo: { name: "iamed.cc", version: "1.0.0" }, hostCapabilities: { openLinks: {} }, hostContext: { theme: "dark" } } });
     } else if (m.method === "ui/notifications/initialized") {
       exemplos.then((e) => enviar({ method: "ui/notifications/tool-result", params: { content: [], structuredContent: e[nome] } }));
+    } else if (m.method === "ui/message") {
+      // "Resumir aqui": sem conversa nesta página, só dá para dizer o que ele faz.
+      caixa.querySelector(".vitrine-pe")!.lastChild!.textContent = " Isto é uma demonstração: no Claude, o resumo aparece na conversa.";
+      enviar({ id: m.id, result: {} });
     } else if (m.method === "ui/open-link") {
       const url = m.params?.url;
       if (typeof url === "string" && url.startsWith("https://")) window.open(url, "_blank", "noopener");
